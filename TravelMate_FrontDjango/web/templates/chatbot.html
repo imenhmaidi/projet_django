@@ -1,0 +1,39 @@
+<div id="bot">
+  <div id="bot-greet" class="bot-greet">
+    <button type="button" class="bot-greet-close" onclick="document.getElementById('bot-greet').hidden=true" aria-label="Fermer">×</button>
+    Salut {{ request.session.name|default:"voyageur" }} ! Je peux t'aider à choisir ta prochaine destination.
+  </div>
+
+  <div id="box" class="panel" hidden>
+    <div class="bot-head">
+      <span>Assistant voyage</span>
+      <button type="button" id="close-bot" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer" aria-label="Fermer">×</button>
+    </div>
+    <div id="log">
+      <p>Bonjour ! Où souhaites-tu voyager ?</p>
+    </div>
+    <form id="ask">
+      <input id="q" placeholder="Écris ta question…" required>
+      <button type="submit" class="btn" style="padding:8px 14px;font-size:0.8rem">Envoyer</button>
+    </form>
+  </div>
+
+  <button type="button" id="open" class="bot-fab" aria-label="Ouvrir l'assistant voyage" title="Assistant voyage">
+    <span class="bot-dot" aria-hidden="true"></span>
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="8" width="16" height="12" rx="4"/>
+      <path d="M12 4v4"/><circle cx="12" cy="3" r="1"/>
+      <circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/>
+    </svg>
+  </button>
+</div>
+<script>
+const $=id=>document.getElementById(id), history_=[];
+const add=(t,me=false)=>{const p=document.createElement('p');p.textContent=t;if(me)p.className='me';$('log').append(p);$('log').scrollTop=1e9};
+$('open').onclick=()=>{const box=$('box');box.hidden=!box.hidden;if(!box.hidden)$('bot-greet').hidden=true};
+$('close-bot').onclick=()=>$('box').hidden=true;
+$('ask').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;$('q').value='';add(q,true);
+history_.push({role:'user',content:q});
+try{const r=await fetch("{% url 'chatbot' %}",{method:'POST',headers:{'X-CSRFToken':'{{ csrf_token }}'},body:JSON.stringify({messages:history_})});
+const d=await r.json();history_.push({role:'assistant',content:d.reply});add(d.reply)}catch{add('Erreur. Reconnecte-toi puis réessaie.')}};
+</script>

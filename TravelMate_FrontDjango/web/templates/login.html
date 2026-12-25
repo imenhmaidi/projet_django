@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block auth_bg %}#D6F0EA{% endblock %}
+{% block auth_stamp %}🌴{% endblock %}
+{% block auth_hand %}Wish you were here !{% endblock %}
+{% block auth_tagline %}Partage tes itinéraires, rejoins des groupes et trouve la personne avec qui partir.{% endblock %}
+{% block auth %}
+  <div class="auth-tabs">
+    <a href="{% url 'login' %}" class="active-pink">Se connecter</a>
+    <a href="{% url 'register' %}">Créer un compte</a>
+  </div>
+
+  <h2 style="margin:0 0 4px;font-size:26px">Re-bonjour, voyageur !</h2>
+  <p style="margin:0 0 18px;font-size:13.5px;color:#6c6b96">Ton sac est prêt ? Connecte-toi.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <label class="auth-label" for="login-email">E-mail</label>
+    <input id="login-email" type="email" name="email" placeholder="toi@exemple.com" required>
+
+    <label class="auth-label" for="login-pw">Mot de passe</label>
+    <div class="pw-wrap">
+      <input id="login-pw" type="password" name="password" placeholder="••••••••" required>
+      <button type="button" class="pw-toggle" onclick="const i=document.getElementById('login-pw');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Afficher':'Masquer'">Afficher</button>
+    </div>
+
+    <div class="auth-row">
+      <label class="auth-check"><input type="checkbox" name="remember"> Rester connecté</label>
+      <a href="#" style="color:#C2415D;font-weight:600;font-size:12.5px" onclick="alert('Réinitialisation bientôt disponible.');return false">Mot de passe oublié ?</a>
+    </div>
+
+    <button type="submit" class="cta">Décollage !</button>
+  </form>
+
+  <p class="auth-foot">Nouveau ici ? <a href="{% url 'register' %}">Crée ton compte</a></p>
+{% endblock %}

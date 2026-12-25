@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="profile-page">
+    <div class="profile-header">
+      {% if u.avatar_url %}
+        <img src="{{ u.avatar_url }}" alt="{{ u.full_name }}" class="ava avatar-profile" style="object-fit:cover">
+      {% else %}
+        <span class="ava g3 avatar-profile">{{ u.full_name|default:"V"|slice:":1"|upper }}</span>
+      {% endif %}
+      <div>
+        <h2>{{ u.full_name }}</h2>
+        <p class="profile-muted">{{ u.email }}</p>
+      </div>
+    </div>
+
+    <form class="profile-form" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <label>
+        Nom complet
+        <input name="full_name" value="{{ u.full_name }}" required>
+      </label>
+
+      <label>
+        Email
+        <input type="email" value="{{ u.email }}" disabled style="background:#f4f2ee;color:#8a8a8a">
+      </label>
+
+      <label>
+        Bio
+        <textarea name="bio" id="bio-input" rows="3" maxlength="500" placeholder="Parle-nous de ta façon de voyager…">{{ u.bio|default_if_none:"" }}</textarea>
+        <span class="profile-count" id="bio-count" style="align-self:flex-end;font-size:12px;font-weight:400;color:#8a8a8a">0/500</span>
+      </label>
+
+      <div class="profile-row">
+        <label>
+          Ville
+          <input name="city" value="{{ u.city|default_if_none:'' }}" placeholder="Tunis">
+        </label>
+        <label>
+          Pays
+          <input name="country" value="{{ u.country|default_if_none:'' }}" placeholder="Tunisia">
+        </label>
+      </div>
+
+      <div>
+        <div style="font-size:14px;font-weight:600;color:#1f2937;margin-bottom:10px">Préférences de voyage</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px 16px">
+          {% for pref in all_preferences %}
+            <label style="flex-direction:row;align-items:center;gap:8px;font-weight:400;font-size:14px;cursor:pointer">
+              <input type="checkbox" name="preferences" value="{{ pref }}"
+                {% if pref in selected_preferences %}checked{% endif %}
+                style="width:16px;height:16px;accent-color:#20a793;padding:0;margin:0;cursor:pointer">
+              {{ pref }}
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:14px;font-weight:600;color:#1f2937;margin-bottom:10px">Photo de profil</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <label class="logout-btn" style="flex-direction:row;cursor:pointer;margin:0">
+            Choisir une photo
+            <input type="file" name="avatar" accept="image/*" hidden>
+          </label>
+          <button type="button" class="logout-btn" onclick="alert('La suppression de photo sera disponible via l’API.')">Retirer la photo</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn">Enregistrer</button>
+    </form>
+  </section>
+
+  <script>
+    const bio = document.getElementById('bio-input');
+    const count = document.getElementById('bio-count');
+    const updateCount = () => { count.textContent = bio.value.length + '/500'; };
+    bio.addEventListener('input', updateCount);
+    updateCount();
+  </script>
+{% endblock %}

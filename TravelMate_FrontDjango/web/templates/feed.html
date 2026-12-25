@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block content %}
+  <form class="panel composer" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="composer-top">
+      <span class="ava g1 avatar-post">{{ request.session.name|default:"V"|slice:":1"|upper }}</span>
+      <input type="text" name="text" class="composer-input" placeholder="Partage un moment de ton voyage…" required>
+    </div>
+
+    <div id="composer-dest-wrap" style="display:none;margin-bottom:10px">
+      <input type="text" name="destination" class="composer-dest" placeholder="📍 Destination / Lieu (ex. Sidi Bou Said, Tunisie)">
+    </div>
+
+    <input type="file" id="composer-file" name="image" accept="image/*" hidden>
+
+    <div class="composer-actions">
+      <div class="composer-pills">
+        <button type="button" class="pill-btn" onclick="document.getElementById('composer-file').click()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/></svg>
+          <span id="composer-file-label">Photo</span>
+        </button>
+        <button type="button" class="pill-btn" onclick="const w=document.getElementById('composer-dest-wrap');w.style.display=w.style.display==='none'?'block':'none';if(w.style.display==='block')w.querySelector('input').focus()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          Lieu
+        </button>
+      </div>
+      <button type="submit" class="btn">Publier</button>
+    </div>
+  </form>
+
+  <script>
+    document.getElementById('composer-file').addEventListener('change', function () {
+      const label = document.getElementById('composer-file-label');
+      label.textContent = this.files && this.files[0] ? this.files[0].name.slice(0, 16) : 'Photo';
+    });
+  </script>
+
+  {% for p in posts %}
+    {% include "_post.html" %}
+  {% empty %}
+    <div class="panel">
+      <p style="margin:0;color:var(--soft)">Aucune publication pour le moment. Partage la première !</p>
+    </div>
+  {% endfor %}
+{% endblock %}
+
+{% block right %}
+  <div class="panel rpanel">
+    <h3>Voyageurs</h3>
+    <div class="rpanel-tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tab-suggest" onclick="showTab('suggest')">À suivre</button>
+      <button type="button" class="tab-btn" id="tab-follow" onclick="showTab('follow')">
+        Abonnements
+        {% if following %}<span class="tab-count">{{ following|length }}</span>{% endif %}
+      </button>
+    </div>
+
+    <div id="pane-suggest">
+      {% for u in suggestions %}
+        <div class="suggest-row">
+          <div class="suggest-info">
+            <span class="ava {% cycle 'g5' 'g2' 'g3' 'g1' 'g4' %} avatar-small">{{ u.full_name|default:"V"|slice:":1"|upper }}</span>
+            <div>
+              <strong>{{ u.full_name }}</strong>
+              {% if u.city or u.country %}
+                <small>{{ u.city }}{% if u.city and u.country %}, {% endif %}{{ u.country }}</small>
+              {% endif %}
+            </div>
+          </div>
+          <form method="post" action="{% url 'follow' u.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-ghost">Suivre</button>
+          </form>
+        </div>
+      {% empty %}
+        <small style="display:block;padding:10px 0">Aucune suggestion pour le moment.</small>
+      {% endfor %}
+    </div>
+
+    <div id="pane-follow" hidden>
+      {% for u in following %}
+        <div class="suggest-row">
+          <div class="suggest-info">
+            <span class="ava {% cycle 'g1' 'g3' 'g5' 'g2' 'g4' %} avatar-small">{{ u.full_name|default:"V"|slice:":1"|upper }}</span>
+            <div>
+              <strong>{{ u.full_name }}</strong>
+              {% if u.city or u.country %}
+                <small>{{ u.city }}{% if u.city and u.country %}, {% endif %}{{ u.country }}</small>
+              {% endif %}
+            </div>
+          </div>
+          <form method="post" action="{% url 'follow' u.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-ghost">Ne plus suivre</button>
+          </form>
+        </div>
+      {% empty %}
+        <small style="display:block;padding:10px 0">Tu ne suis encore personne.</small>
+      {% endfor %}
+    </div>
+  </div>
+
+  <script>
+    function showTab(name) {
+      const isSuggest = name === 'suggest';
+      document.getElementById('pane-suggest').hidden = !isSuggest;
+      document.getElementById('pane-follow').hidden = isSuggest;
+      document.getElementById('tab-suggest').classList.toggle('active', isSuggest);
+      document.getElementById('tab-follow').classList.toggle('active', !isSuggest);
+    }
+  </script>
+{% endblock %}

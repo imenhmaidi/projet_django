@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block auth_bg %}#ECE4FF{% endblock %}
+{% block auth_logo_cls %}purple{% endblock %}
+{% block auth_stamp %}🧳{% endblock %}
+{% block auth_hand_cls %}purple{% endblock %}
+{% block auth_hand %}Pack your bags !{% endblock %}
+{% block auth_tagline %}Dis-nous comment tu voyages, on te présente tes futurs compagnons de route.{% endblock %}
+{% block auth %}
+  <div class="auth-tabs">
+    <a href="{% url 'login' %}">Se connecter</a>
+    <a href="{% url 'register' %}" class="active-purple">Créer un compte</a>
+  </div>
+
+  <h2 style="margin:0 0 4px;font-size:26px">Prépare ton sac !</h2>
+  <p style="margin:0 0 14px;font-size:13.5px;color:#6c6b96">Ton profil en 1 minute chrono.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="auth-label">Je m'inscris en tant que</div>
+    <div class="role-pills">
+      <label class="role-pill"><input type="radio" name="role" value="traveler" checked> 🧳 Voyageur</label>
+      <label class="role-pill"><input type="radio" name="role" value="provider"> 🧭 Prestataire</label>
+    </div>
+
+    <label class="auth-label" for="reg-name">Nom complet</label>
+    <input id="reg-name" type="text" name="full_name" placeholder="Ton nom complet" required>
+
+    <label class="auth-label" for="reg-email">E-mail</label>
+    <input id="reg-email" type="email" name="email" placeholder="toi@exemple.com" required>
+
+    <label class="auth-label" for="reg-pw">Mot de passe</label>
+    <div class="pw-wrap">
+      <input id="reg-pw" type="password" name="password" placeholder="8 caractères minimum" minlength="8" required>
+      <button type="button" class="pw-toggle purple" onclick="const i=document.getElementById('reg-pw');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Afficher':'Masquer'">Afficher</button>
+    </div>
+
+    <div class="auth-label">Ton style de voyage</div>
+    <div class="style-chips">
+      <label class="style-chip"><input type="checkbox" name="style" value="Rando"> Rando</label>
+      <label class="style-chip"><input type="checkbox" name="style" value="Plage"> Plage</label>
+      <label class="style-chip"><input type="checkbox" name="style" value="Culture"> Culture</label>
+      <label class="style-chip"><input type="checkbox" name="style" value="Road trip"> Road trip</label>
+      <label class="style-chip"><input type="checkbox" name="style" value="Petit budget"> Petit budget</label>
+    </div>
+
+    <div style="margin:12px 0 16px">
+      <label class="auth-check"><input type="checkbox" required> J'accepte les conditions d'utilisation</label>
+    </div>
+
+    <button type="submit" class="cta purple">C'est parti !</button>
+  </form>
+
+  <p class="auth-foot purple">Déjà un compte ? <a href="{% url 'login' %}">Connecte-toi</a></p>
+{% endblock %}
