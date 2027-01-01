@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Demandes reçues · TravelMate{% endblock %}
+{% block content %}
+<div class="profile-page">
+  <h2 style="margin-top:0">Demandes de réservation reçues</h2>
+  <p class="profile-muted">Accepte ou refuse les demandes des voyageurs. Ton téléphone leur est communiqué uniquement si tu acceptes.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    {% for value, label in filters %}
+      <a href="?status={{ value }}" class="{% if status == value %}btn{% else %}btn-ghost{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div style="margin-top:16px">
+  {% for b in bookings %}
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:start">
+        <div>
+          <strong>{{ b.traveler.full_name }}</strong>
+          {% if b.traveler.city or b.traveler.country %}<small>· {{ b.traveler.city }}{% if b.traveler.city and b.traveler.country %}, {% endif %}{{ b.traveler.country }}</small>{% endif %}
+          <div><small>📅 Du {{ b.start_date }} au {{ b.end_date }} · {{ b.days }} jour(s) · {{ b.people }} personne(s)</small></div>
+        </div>
+        <span class="follow-chip" style="{% if b.status == 'refused' or b.status == 'cancelled' %}background:#fef2f2;border-color:#fecaca;color:#b42318{% endif %}">{{ b.status_label }}</span>
+      </div>
+      {% if b.daily_rate %}<div style="margin-top:6px">Total estimé : <b>{{ b.estimated_total }} €</b> <small>({{ b.daily_rate }} € / jour)</small></div>{% endif %}
+      {% if b.message %}<div style="margin-top:6px;font-size:.88rem">💬 {{ b.message|linebreaksbr }}</div>{% endif %}
+      {% if b.response_message %}<div style="margin-top:6px;font-size:.88rem;color:var(--turq)">↪ Ta réponse : {{ b.response_message|linebreaksbr }}</div>{% endif %}
+
+      {% if b.status == 'pending' %}
+        <form method="post" action="{% url 'request_respond' b.id %}" class="profile-form" style="margin-top:12px">
+          {% csrf_token %}
+          <label>Message au voyageur (facultatif)
+            <textarea name="message" rows="2" maxlength="500" placeholder="Ex. Rendez-vous à la gare à 9h…"></textarea>
+          </label>
+          <div style="display:flex;gap:10px">
+            <button type="submit" name="action" value="accept" class="btn">✓ Accepter</button>
+            <button type="submit" name="action" value="refuse" class="btn-ghost" style="color:var(--coral);border-color:var(--coral)"
+                    onclick="return confirm('Refuser cette demande ?');">✕ Refuser</button>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  {% empty %}
+    <div class="panel" style="text-align:center;color:var(--soft)">Aucune demande{% if status != 'all' %} avec ce statut{% endif %}.</div>
+  {% endfor %}
+</div>
+{% endblock %}

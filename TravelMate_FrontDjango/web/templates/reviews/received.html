@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Avis reçus · TravelMate{% endblock %}
+{% block content %}
+<div class="profile-page">
+  <h2 style="margin-top:0">Avis reçus</h2>
+  <p class="profile-muted">Les avis laissés sur ton profil et sur tes voyages.</p>
+  <p>
+    {% if count %}<span style="color:#e8a800;font-size:1.2rem">{{ average_stars }}</span> <b>{{ average }}</b>/5 <small>· {{ count }} avis</small>
+    {% endif %}
+  </p>
+</div>
+<div style="margin-top:16px">
+  {% for r in results %}
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;gap:10px">
+        <span><b>{{ r.author_name }}</b></span>
+        <span style="color:#e8a800">{{ r.stars }}</span>
+      </div>
+      {% if r.comment %}<div style="margin-top:6px">{{ r.comment|linebreaksbr }}</div>{% endif %}
+      <small>{{ r.created_at|slice:":10" }}</small>
+    </div>
+  {% empty %}
+    <div class="panel" style="text-align:center;color:var(--soft)">Tu n'as pas encore reçu d'avis.</div>
+  {% endfor %}
+</div>
+{% endblock %}

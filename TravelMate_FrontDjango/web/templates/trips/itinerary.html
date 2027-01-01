@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Itinéraire · {{ trip.title }}{% endblock %}
+{% block content %}
+<a href="{% url 'trips' %}" style="color:var(--turq);font-weight:700;font-size:.85rem">← Mes voyages</a>
+
+<div class="panel" style="margin-top:10px">
+  <h2 style="margin:0 0 2px">{{ trip.title }}</h2>
+  <small>📍 {{ trip.destination }} · 📅 {{ trip.start_date }} → {{ trip.end_date }}{% if trip.budget %} · 💰 Budget {{ trip.budget }}{% endif %}</small>
+  {% if it %}
+    <p style="margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px">
+      <span class="follow-chip" style="cursor:default">{{ it.days|length }} jour{{ it.days|length|pluralize }}</span>
+      <span class="follow-chip" style="cursor:default">{{ it.stops_count }} étape{{ it.stops_count|pluralize }}</span>
+      <span class="follow-chip" style="cursor:default;{% if over_budget %}background:#fef2f2;color:#b42318;border-color:#fecaca{% endif %}">
+        💰 Coût estimé : {{ it.budget }}{% if over_budget %} (dépasse le budget du voyage){% endif %}
+      </span>
+    </p>
+  {% endif %}
+</div>
+
+{% if not it %}
+  <div class="panel" style="text-align:center">
+    <p style="color:var(--soft)">Ce voyage n'a pas encore d'itinéraire.</p>
+    <form method="post" action="{% url 'itinerary_create' trip.id %}">
+      {% csrf_token %}
+      <button type="submit" class="btn">Créer l'itinéraire</button>
+    </form>
+  </div>
+{% else %}
+  {% for d in it.days %}
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+        <h3 style="margin:0">{{ d.title }} <small>· {{ d.date|date:"d/m/Y" }}</small></h3>
+        <form method="post" action="{% url 'day_delete' trip.id d.idx %}" onsubmit="return confirm('Supprimer ce jour et ses étapes ?');">
+          {% csrf_token %}
+          <button type="submit" class="btn-ghost" style="color:var(--coral);border-color:var(--coral)">Supprimer le jour</button>
+        </form>
+      </div>
+
+      {% for s in d.stops %}
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap">
+          <div style="width:54px;font-weight:700;color:var(--turq)">{{ s.time|default:"—" }}</div>
+          <div style="flex:1;min-width:200px">
+            <b>{{ s.title }}</b>
+            <div><small>{{ s.category_label }}{% if s.duration_min %} · ⏱ {{ s.duration_min }} min{% endif %}{% if s.cost %} · 💰 {{ s.cost }}{% endif %}</small></div>
+            {% if s.notes %}<div style="font-size:.85rem;margin-top:4px">{{ s.notes }}</div>{% endif %}
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <form method="post" action="{% url 'stop_status' trip.id d.idx s.idx %}">
+              {% csrf_token %}
+              <select name="status" onchange="this.form.submit()" style="border:1px solid var(--line);border-radius:999px;padding:5px 10px;font:inherit;font-size:.8rem">
+                {% for value, label in statuses %}<option value="{{ value }}" {% if s.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </form>
+            <form method="post" action="{% url 'stop_move' trip.id d.idx s.idx 'up' %}">{% csrf_token %}<button class="icon-btn" title="Monter" {% if forloop.first %}disabled{% endif %}>↑</button></form>
+            <form method="post" action="{% url 'stop_move' trip.id d.idx s.idx 'down' %}">{% csrf_token %}<button class="icon-btn" title="Descendre" {% if forloop.last %}disabled{% endif %}>↓</button></form>
+            <form method="post" action="{% url 'stop_delete' trip.id d.idx s.idx %}" onsubmit="return confirm('Supprimer cette étape ?');">{% csrf_token %}<button class="icon-btn" title="Supprimer" style="color:var(--coral)">✕</button></form>
+          </div>
+        </div>
+      {% empty %}
+        <p style="color:var(--soft);margin:6px 0 10px">Aucune étape pour ce jour.</p>
+      {% endfor %}
+
+      <details style="margin-top:10px">
+        <summary class="btn-ghost" style="display:inline-block;cursor:pointer">+ Ajouter une étape</summary>
+        <form method="post" action="{% url 'stop_add' trip.id d.idx %}" class="profile-form" style="margin-top:12px">
+          {% csrf_token %}
+          <label>Titre <input type="text" name="title" maxlength="120" required placeholder="Ex. Temple Senso-ji"></label>
+          <div class="profile-row">
+            <label>Type
+              <select name="category">{% for value, label in categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+            </label>
+            <label>Statut
+              <select name="status">{% for value, label in statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+            </label>
+          </div>
+          <div class="profile-row">
+            <label>Heure <input type="time" name="time"></label>
+            <label>Durée (minutes) <input type="number" name="duration_min" min="0"></label>
+          </div>
+          <label>Coût <input type="number" name="cost" min="0" step="any" value="0"></label>
+          <label>Notes <textarea name="notes" rows="2" maxlength="500"></textarea></label>
+          <button type="submit" class="btn">Ajouter l'étape</button>
+        </form>
+      </details>
+    </section>
+  {% endfor %}
+
+  <div class="panel" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+    <form method="post" action="{% url 'day_add' trip.id %}" class="comment-form" style="margin:0;flex:1;min-width:240px">
+      {% csrf_token %}
+      <input type="text" name="title" maxlength="100" placeholder="Titre du nouveau jour (facultatif)">
+      <button type="submit" class="btn">+ Ajouter un jour</button>
+    </form>
+    <form method="post" action="{% url 'itinerary_delete' trip.id %}" onsubmit="return confirm('Supprimer tout l\'itinéraire ?');">
+      {% csrf_token %}
+      <button type="submit" class="btn-ghost" style="color:var(--coral);border-color:var(--coral)">Supprimer l'itinéraire</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

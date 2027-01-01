@@ -1,0 +1,46 @@
+{# Bloc d'avis réutilisable : {% include "reviews/_block.html" with rv=rv %} #}
+<section class="panel" id="avis">
+  <h3 style="margin:0 0 4px">Avis</h3>
+  <p style="margin:0 0 12px">
+    {% if rv.count %}<span style="color:#e8a800;font-size:1.1rem">{{ rv.average_stars }}</span>
+      <b>{{ rv.average }}</b>/5 <small>· {{ rv.count }} avis</small>
+    {% else %}<small>Aucun avis pour le moment.</small>{% endif %}
+  </p>
+
+  <form method="post" action="{% url 'review_save' rv.target_type rv.target_id %}" class="profile-form" style="margin-bottom:16px">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ rv.next }}#avis">
+    {% if rv.mine %}<input type="hidden" name="review_id" value="{{ rv.mine.id }}">{% endif %}
+    <b>{% if rv.mine %}Modifier mon avis{% else %}Donner mon avis{% endif %}</b>
+    <label>Note
+      <select name="rating" required>
+        <option value="">— Choisir —</option>
+        {% for n in "54321" %}
+          <option value="{{ n }}" {% if rv.mine and rv.mine.rating|stringformat:"d" == n %}selected{% endif %}>{{ n }} / 5</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Commentaire (facultatif)
+      <textarea name="comment" rows="3" maxlength="1000" placeholder="Raconte ton expérience…">{% if rv.mine %}{{ rv.mine.comment }}{% endif %}</textarea>
+    </label>
+    <button type="submit" class="btn">{% if rv.mine %}Enregistrer{% else %}Publier mon avis{% endif %}</button>
+  </form>
+  {% if rv.mine %}
+    <form method="post" action="{% url 'review_delete' rv.mine.id %}" onsubmit="return confirm('Supprimer ton avis ?');" style="margin-bottom:16px">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ rv.next }}#avis">
+      <button type="submit" class="btn-ghost" style="color:var(--coral);border-color:var(--coral)">Supprimer mon avis</button>
+    </form>
+  {% endif %}
+
+  {% for r in rv.results %}
+    <div style="padding:10px 0;border-top:1px solid var(--line)">
+      <div style="display:flex;justify-content:space-between;gap:10px">
+        <span><b>{{ r.author_name }}</b>{% if r.is_mine %} <span class="follow-chip" style="cursor:default">Ton avis</span>{% endif %}</span>
+        <span style="color:#e8a800">{{ r.stars }}</span>
+      </div>
+      {% if r.comment %}<div style="margin-top:4px;font-size:.9rem">{{ r.comment|linebreaksbr }}</div>{% endif %}
+      <small>{{ r.created_at|slice:":10" }}</small>
+    </div>
+  {% endfor %}
+</section>

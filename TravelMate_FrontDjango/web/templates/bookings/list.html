@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Mes réservations · TravelMate{% endblock %}
+{% block content %}
+<div class="profile-page">
+  <h2 style="margin-top:0">Mes réservations</h2>
+  <p class="profile-muted">Les demandes que tu as envoyées aux guides et chauffeurs.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    {% for value, label in filters %}
+      <a href="?{% if value %}status={{ value }}{% endif %}" class="{% if status == value %}btn{% else %}btn-ghost{% endif %}">{{ label }}</a>
+    {% endfor %}
+    <a href="{% url 'provider_list' %}" class="btn-ghost" style="margin-left:auto">+ Trouver un prestataire</a>
+  </div>
+</div>
+
+<div style="margin-top:16px">
+  {% for b in bookings %}
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:start">
+        <div>
+          <a href="{% url 'provider_detail' b.provider.id %}"><strong>{{ b.provider.full_name }}</strong></a>
+          <span class="follow-chip">{% if b.provider.service_type == 'guide' %}Guide{% else %}Chauffeur{% endif %}</span>
+          <div><small>📅 Du {{ b.start_date }} au {{ b.end_date }} · {{ b.days }} jour(s) · {{ b.people }} personne(s)</small></div>
+        </div>
+        <span class="follow-chip" style="{% if b.status == 'refused' or b.status == 'cancelled' %}background:#fef2f2;border-color:#fecaca;color:#b42318{% endif %}">{{ b.status_label }}</span>
+      </div>
+      {% if b.daily_rate %}<div style="margin-top:6px">Estimation : <b>{{ b.estimated_total }} €</b> <small>({{ b.daily_rate }} € / jour)</small></div>{% endif %}
+      {% if b.message %}<div style="margin-top:6px;font-size:.88rem">💬 {{ b.message|linebreaksbr }}</div>{% endif %}
+      {% if b.response_message %}<div style="margin-top:6px;font-size:.88rem;color:var(--turq)">↪ Réponse : {{ b.response_message|linebreaksbr }}</div>{% endif %}
+      {% if b.status == 'accepted' and b.provider.phone %}<div style="margin-top:6px">📞 Contact : <b>{{ b.provider.phone }}</b></div>{% endif %}
+      {% if b.status == 'pending' or b.status == 'accepted' %}
+        <form method="post" action="{% url 'booking_cancel' b.id %}" style="margin-top:10px" onsubmit="return confirm('Annuler cette demande ?');">
+          {% csrf_token %}
+          <button type="submit" class="btn-ghost" style="color:var(--coral);border-color:var(--coral)">Annuler la demande</button>
+        </form>
+      {% endif %}
+    </div>
+  {% empty %}
+    <div class="panel" style="text-align:center;color:var(--soft)">Aucune réservation{% if status %} avec ce statut{% endif %}.</div>
+  {% endfor %}
+</div>
+{% endblock %}

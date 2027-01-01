@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Destinations · TravelMate{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2 style="margin:0 0 2px">Destinations</h2>
+  <small>Explore le catalogue et trouve ta prochaine aventure.</small>
+
+  <form method="get" class="comment-form" style="margin-top:14px">
+    <input type="search" name="q" value="{{ q }}" placeholder="Rechercher un nom ou un pays…">
+    {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
+    <select name="ordering" style="border:1px solid var(--line);border-radius:999px;padding:0 12px;font:inherit;background:var(--bg)">
+      <option value="">Ordre alphabétique</option>
+      <option value="popular" {% if ordering == "popular" %}selected{% endif %}>Les plus populaires</option>
+    </select>
+    <button type="submit" class="btn">Filtrer</button>
+  </form>
+
+  <p style="margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px">
+    <a href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if ordering %}ordering={{ ordering }}{% endif %}"
+       class="pill-btn" style="{% if not tag %}background:#e9f6f3;color:var(--turq);border-color:#bde5dc{% endif %}">Toutes</a>
+    {% for t in all_tags %}
+      <a href="?tag={{ t|urlencode }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if ordering %}&ordering={{ ordering }}{% endif %}"
+         class="pill-btn" style="{% if tag == t %}background:#e9f6f3;color:var(--turq);border-color:#bde5dc{% endif %}">{{ t }}</a>
+    {% endfor %}
+  </p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px">
+  {% for d in destinations %}
+    <a href="{% url 'dest_detail' d.slug %}" class="post" style="margin:0;display:block">
+      {% if d.cover_url %}
+        <img src="{{ d.cover_url }}" alt="{{ d.name }}" style="width:100%;height:150px;object-fit:cover">
+      {% else %}
+        <div class="g1" style="height:150px"></div>
+      {% endif %}
+      <div style="padding:12px 14px">
+        <h3 style="margin:0">{{ d.name }}</h3>
+        <small>{{ d.country }}</small>
+        <p style="margin:8px 0 6px">{% for t in d.tags %}<span class="follow-chip" style="cursor:default">{{ t }}</span> {% endfor %}</p>
+        <small>{% if d.best_season %}🗓 {{ d.best_season }}<br>{% endif %}💰 ~{{ d.avg_budget }} € / semaine · 📝 {{ d.posts_count }}</small>
+      </div>
+    </a>
+  {% empty %}
+    <div class="panel" style="grid-column:1/-1;text-align:center;color:var(--soft)">
+      Aucune destination ne correspond à ta recherche.
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Guides & chauffeurs · TravelMate{% endblock %}
+{% block content %}
+<div class="profile-page">
+  <h2 style="margin-top:0">Guides &amp; chauffeurs</h2>
+  <p class="profile-muted">Trouve un professionnel local pour ton voyage.</p>
+
+  <form method="get" class="profile-form">
+    <div class="profile-row">
+      <label>Recherche
+        <input type="text" name="q" value="{{ f.q|default:'' }}" placeholder="Nom, description, zone…">
+      </label>
+      <label>Type de service
+        <select name="service_type">
+          <option value="">Tous</option>
+          {% for value, label in service_types %}
+            <option value="{{ value }}" {% if f.service_type == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="profile-row">
+      <label>Ville / zone
+        <input type="text" name="city" value="{{ f.city|default:'' }}" placeholder="Ex. Tokyo">
+      </label>
+      <label>Pays
+        <input type="text" name="country" value="{{ f.country|default:'' }}" placeholder="Ex. Japon">
+      </label>
+    </div>
+    <div class="profile-row">
+      <label>Tarif / jour min (€)
+        <input type="number" name="min_rate" min="0" value="{{ f.min_rate|default:'' }}">
+      </label>
+      <label>Tarif / jour max (€)
+        <input type="number" name="max_rate" min="0" value="{{ f.max_rate|default:'' }}">
+      </label>
+    </div>
+    <div class="profile-row">
+      <label>Disponible du
+        <input type="date" name="available_from" value="{{ f.available_from|default:'' }}">
+      </label>
+      <label>au
+        <input type="date" name="available_to" value="{{ f.available_to|default:'' }}">
+      </label>
+    </div>
+    <div class="profile-row">
+      <label>Trier par
+        <select name="ordering">
+          {% for value, label in orderings %}
+            <option value="{{ value }}" {% if f.ordering == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <span></span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button type="submit" class="btn" style="height:42px;padding:0 26px">Rechercher</button>
+      {% if filtered %}
+        <a href="{% url 'provider_list' %}" class="btn-ghost" style="height:42px;padding:0 22px;display:inline-flex;align-items:center;font-size:.86rem">Réinitialiser</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<div style="margin-top:16px">
+  {% for p in providers %}
+    <a href="{% url 'provider_detail' p.id %}" class="panel" style="display:flex;gap:14px;align-items:center">
+      <span class="ava g1" style="width:56px;height:56px;font-size:1.3rem">{{ p.full_name|slice:":1"|upper }}</span>
+      <div style="flex:1;min-width:0">
+        <strong>{{ p.full_name }}</strong>
+        <span class="follow-chip">{% if p.service_type == 'guide' %}Guide{% else %}Chauffeur{% endif %}</span>
+        <div><small>📍 {{ p.service_location|default:p.city|default:"Zone non précisée" }}{% if p.country %} · {{ p.country }}{% endif %}</small></div>
+        {% if p.service_description %}<div style="font-size:.86rem;margin-top:4px">{{ p.service_description|truncatechars:110 }}</div>{% endif %}
+      </div>
+      <div style="text-align:right;white-space:nowrap">
+        {% if p.daily_rate %}<b style="font-size:1.1rem">{{ p.daily_rate }} €</b><br><small>par jour</small>
+        {% else %}<small>Tarif sur demande</small>{% endif %}
+      </div>
+    </a>
+  {% empty %}
+    <div class="panel" style="text-align:center;color:var(--soft)">
+      {% if filtered %}Aucun prestataire ne correspond à ces critères.{% else %}Aucun prestataire n'est encore inscrit.{% endif %}
+    </div>
+  {% endfor %}
+
+  {% if has_prev or has_next %}
+    <div style="display:flex;justify-content:space-between">
+      {% if has_prev %}<a class="btn-ghost" href="?{{ query }}{% if query %}&{% endif %}page={{ page|add:'-1' }}">← Précédent</a>{% else %}<span></span>{% endif %}
+      {% if has_next %}<a class="btn-ghost" href="?{{ query }}{% if query %}&{% endif %}page={{ page|add:'1' }}">Suivant →</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

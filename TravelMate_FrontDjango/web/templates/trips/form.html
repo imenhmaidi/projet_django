@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · TravelMate{% endblock %}
+{% block content %}
+<div class="profile-page">
+  <h2 style="margin-top:0">{{ title }}</h2>
+  <form method="post" class="profile-form">
+    {% csrf_token %}
+    <label>Titre
+      <input type="text" name="title" maxlength="100" required value="{{ trip.title|default:'' }}">
+    </label>
+    <label>Destination
+      <input type="text" name="destination" maxlength="100" required list="dest-list" value="{{ trip.destination|default:'' }}" placeholder="Ex. Tokyo">
+      <datalist id="dest-list">
+        {% for d in destinations %}<option value="{% firstof d.name d.title %}">{% endfor %}
+      </datalist>
+    </label>
+    <div class="profile-row">
+      <label>Date de début
+        <input type="date" name="start_date" required value="{{ trip.start_date|default:'' }}">
+      </label>
+      <label>Date de fin
+        <input type="date" name="end_date" required value="{{ trip.end_date|default:'' }}">
+      </label>
+    </div>
+    <label>Budget
+      <input type="number" name="budget" min="0" step="any" value="{{ trip.budget|default:0 }}">
+    </label>
+    <label>Description
+      <textarea name="description" rows="3">{{ trip.description|default:'' }}</textarea>
+    </label>
+    <div>
+      <div style="font-size:14px;font-weight:600;color:#1f2937">Activités</div>
+      <div class="style-chips">
+        {% for icon, label in suggestions %}
+          <label class="style-chip"><input type="checkbox" name="activities" value="{{ label }}" {% if label in trip.activities %}checked{% endif %}> {{ icon }} {{ label }}</label>
+        {% endfor %}
+      </div>
+    </div>
+    <label>Autres activités (une par ligne, facultatif)
+      <textarea name="other_activities" rows="2" placeholder="Ex. Cérémonie du thé">{{ extra_activities }}</textarea>
+    </label>
+    <div style="display:flex;gap:10px">
+      <button type="submit" class="btn">Enregistrer</button>
+      <a href="{% url 'trips' %}" class="btn-ghost" style="padding:9px 18px">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

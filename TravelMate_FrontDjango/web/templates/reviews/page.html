@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Avis · {{ title }} · TravelMate{% endblock %}
+{% block content %}
+<div class="profile-page" style="margin-bottom:16px">
+  <a href="javascript:history.back()" class="more">← Retour</a>
+  <h2 style="margin:10px 0 2px">Avis : {{ title }}</h2>
+  <p class="profile-muted">{{ kind }}</p>
+</div>
+{% include "reviews/_block.html" with rv=rv %}
+{% endblock %}

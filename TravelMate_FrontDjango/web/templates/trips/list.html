@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Mes voyages · TravelMate{% endblock %}
+{% block content %}
+<div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+  <div>
+    <h2 style="margin:0 0 2px">Voyages</h2>
+    <small>Crée, modifie et supprime tes voyages.</small>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a href="{% url 'trip_explore' %}" class="btn-ghost" style="padding:9px 18px">Découvrir</a>
+    <a href="{% url 'trip_new' %}" class="btn">+ Nouveau voyage</a>
+  </div>
+</div>
+
+{% for t in trips %}
+  <article class="post" style="padding:16px">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <h3 style="margin:0 0 4px">{{ t.title }}</h3>
+        <small>📍 {{ t.destination }} · 📅 {{ t.start_date }} → {{ t.end_date }}{% if t.budget %} · 💰 {{ t.budget }}{% endif %}</small>
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-start">
+        <a href="{% url 'itinerary' t.id %}" class="btn-ghost">Itinéraire</a>
+        <a href="{% url 'trip_edit' t.id %}" class="btn-ghost">Modifier</a>
+        <form method="post" action="{% url 'trip_delete' t.id %}" onsubmit="return confirm('Supprimer ce voyage ?');">
+          {% csrf_token %}
+          <button type="submit" class="btn-ghost" style="color:var(--coral);border-color:var(--coral)">Supprimer</button>
+        </form>
+      </div>
+    </div>
+    {% if t.description %}<p style="margin:10px 0 0;line-height:1.5">{{ t.description }}</p>{% endif %}
+    {% if t.activities %}
+      <p style="margin:8px 0 0">{% for a in t.activities %}<span class="follow-chip" style="cursor:default">{{ a }}</span> {% endfor %}</p>
+    {% endif %}
+  </article>
+{% empty %}
+  <div class="panel" style="text-align:center;color:var(--soft)">
+    Aucun voyage pour le moment. <a href="{% url 'trip_new' %}" style="color:var(--turq);font-weight:700">Crée le premier !</a>
+  </div>
+{% endfor %}
+{% endblock %}

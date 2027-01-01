@@ -61,6 +61,7 @@ def authenticate(request, template, path, fields):
         if data:
             request.session["token"] = data["tokens"]["access"]
             request.session["name"] = data["user"]["full_name"]
+            request.session["role"] = data["user"]["role"]
             return redirect("feed")
     return render(request, template)
 

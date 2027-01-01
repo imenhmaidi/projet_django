@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ p.full_name }} · TravelMate{% endblock %}
+{% block content %}
+<div class="profile-page">
+  <a href="{% url 'provider_list' %}" class="more">← Retour à la recherche</a>
+  <div class="profile-header" style="margin-top:12px">
+    <span class="ava g1 avatar-profile">{{ p.full_name|slice:":1"|upper }}</span>
+    <div>
+      <h2>{{ p.full_name }}</h2>
+      <p class="profile-muted">{% if p.service_type == 'guide' %}Guide{% else %}Chauffeur{% endif %}
+        {% if p.city or p.country %} · {{ p.city }}{% if p.city and p.country %}, {% endif %}{{ p.country }}{% endif %}</p>
+      <p class="profile-muted">📍 {{ p.service_location|default:"Zone d'intervention non précisée" }}</p>
+    </div>
+    <div style="margin-left:auto;text-align:right">
+      {% if p.daily_rate %}<b style="font-size:1.5rem">{{ p.daily_rate }} €</b><br><small>par jour</small>
+      {% else %}<small>Tarif sur demande</small>{% endif %}
+    </div>
+  </div>
+
+  {% if p.bio %}<h3>À propos</h3><p>{{ p.bio|linebreaksbr }}</p>{% endif %}
+
+  <h3>Services proposés</h3>
+  <p>{{ p.service_description|default:"Aucune description."|linebreaksbr }}</p>
+
+  <h3>Disponibilités</h3>
+  {% for a in p.availabilities %}
+    <div style="padding:6px 0;border-top:1px solid var(--line)">📅 Du <b>{{ a.start }}</b> au <b>{{ a.end }}</b></div>
+  {% empty %}
+    <p style="color:var(--soft)">Aucune disponibilité renseignée.</p>
+  {% endfor %}
+
+  {% if p.booked %}
+    <h3>Déjà réservé</h3>
+    {% for b in p.booked %}
+      <div style="padding:6px 0;border-top:1px solid var(--line);color:var(--soft)">⛔ Du {{ b.start }} au {{ b.end }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <p class="profile-muted" style="margin-top:18px">Les coordonnées sont communiquées après acceptation d'une réservation.</p>
+  <a href="{% url 'booking_new' p.id %}" class="btn" style="display:inline-block;margin-top:8px">Demander une réservation</a>
+</div>
+{% include "reviews/_block.html" with rv=rv %}
+{% endblock %}

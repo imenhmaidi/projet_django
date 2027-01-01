@@ -1,5 +1,7 @@
+from datetime import date
+
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from mongoengine.errors import ValidationError as MongoValidationError
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -57,6 +59,46 @@ class TripListView(APIView):
         trip = Trip(owner=request.user.user, **serializer.validated_data)
         trip.save()
         return Response(trip_data(trip), status=status.HTTP_201_CREATED)
+
+
+class TripExploreView(APIView):
+    """US06 : voyages à venir des autres voyageurs."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("q", str, description="Filtre sur la destination"),
+            OpenApiParameter("limit", int, description="1 à 100 (défaut 30)"),
+        ],
+        responses={200: OpenApiTypes.OBJECT},
+        tags=["Voyages"],
+    )
+    def get(self, request):
+        me = request.user.user
+        q = request.query_params.get("q", "").strip()
+        try:
+            limit = min(max(int(request.query_params.get("limit", 30)), 1), 100)
+        except ValueError:
+            limit = 30
+
+        trips = Trip.objects(owner__ne=me, end_date__gte=date.today())
+        if q:
+            trips = trips.filter(destination__icontains=q)
+
+        results = []
+        for t in trips.order_by("start_date").limit(limit):
+            owner = t.owner
+            results.append({
+                **trip_data(t),
+                "owner": {
+                    "id": str(owner.id),
+                    "full_name": owner.full_name,
+                    "avatar_url": owner.avatar_url or "",
+                    "city": owner.city or "",
+                },
+            })
+        return Response(results)
 
 
 class TripDetailView(APIView):

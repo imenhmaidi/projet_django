@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ d.name }} · TravelMate{% endblock %}
+{% block content %}
+<a href="{% url 'dest_list' %}" style="color:var(--turq);font-weight:700;font-size:.85rem">← Toutes les destinations</a>
+
+<div class="post" style="margin-top:10px">
+  {% if d.cover_url %}
+    <img src="{{ d.cover_url }}" alt="{{ d.name }}" class="post-photo" style="max-height:300px">
+  {% else %}
+    <div class="g1" style="height:200px"></div>
+  {% endif %}
+  <div class="post-body" style="padding:18px">
+    <h2 style="margin:0">{{ d.name }}</h2>
+    <small>{{ d.country }}</small>
+    <p style="margin:12px 0">{{ d.description }}</p>
+    <p style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px">
+      {% if d.best_season %}<span class="follow-chip" style="cursor:default">🗓 {{ d.best_season }}</span>{% endif %}
+      <span class="follow-chip" style="cursor:default">💰 ~{{ d.avg_budget }} € / semaine</span>
+      {% for t in d.tags %}<span class="follow-chip" style="cursor:default">{{ t }}</span>{% endfor %}
+    </p>
+    <a href="{% url 'trip_new' %}?destination={{ d.name|urlencode }}" class="btn">Créer un voyage ici</a>
+  </div>
+</div>
+
+{% include "reviews/_block.html" with rv=rv %}
+<h3 style="margin:22px 0 12px">Publications sur {{ d.name }} ({{ d.posts_count }})</h3>
+{% for p in posts %}
+  {% include "_post.html" with p=p %}
+{% empty %}
+  <div class="panel" style="text-align:center;color:var(--soft)">Personne n'a encore publié sur cette destination.</div>
+{% endfor %}
+{% endblock %}

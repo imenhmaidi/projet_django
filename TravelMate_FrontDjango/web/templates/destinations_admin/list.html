@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Gérer les destinations · TravelMate{% endblock %}
+{% block content %}
+<div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+  <div>
+    <h2 style="margin:0 0 2px">Gérer les destinations</h2>
+    <small>{{ destinations|length }} destination{{ destinations|length|pluralize }} au catalogue.</small>
+  </div>
+  <a href="{% url 'dest_new' %}" class="btn">+ Nouvelle destination</a>
+</div>
+
+{% for d in destinations %}
+  <article class="post" style="padding:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    {% if d.cover_url %}
+      <img src="{{ d.cover_url }}" alt="{{ d.name }}" style="width:90px;height:64px;object-fit:cover;border-radius:12px">
+    {% else %}
+      <span class="g1" style="width:90px;height:64px;border-radius:12px;display:block"></span>
+    {% endif %}
+    <div style="flex:1;min-width:180px">
+      <h3 style="margin:0 0 2px">{{ d.name }} <small>· {{ d.country }}</small></h3>
+      <small>{% if d.best_season %}🗓 {{ d.best_season }} · {% endif %}💰 {{ d.avg_budget }} € · 📝 {{ d.posts_count }} publication{{ d.posts_count|pluralize }}</small>
+      <p style="margin:6px 0 0">{% for t in d.tags %}<span class="follow-chip" style="cursor:default">{{ t }}</span> {% endfor %}</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a href="{% url 'dest_edit' d.slug %}" class="btn-ghost">Modifier</a>
+      <form method="post" action="{% url 'dest_delete' d.slug %}" onsubmit="return confirm('Supprimer cette destination ?');">
+        {% csrf_token %}
+        <button type="submit" class="btn-ghost" style="color:var(--coral);border-color:var(--coral)">Supprimer</button>
+      </form>
+    </div>
+  </article>
+{% empty %}
+  <div class="panel" style="text-align:center;color:var(--soft)">Aucune destination pour le moment.</div>
+{% endfor %}
+{% endblock %}

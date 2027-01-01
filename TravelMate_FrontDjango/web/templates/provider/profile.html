@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Mon profil professionnel · TravelMate{% endblock %}
+{% block content %}
+<div class="profile-page">
+  <h2 style="margin-top:0">Mon profil professionnel</h2>
+  <p class="profile-muted">Ces informations sont visibles par les voyageurs qui cherchent un guide ou un chauffeur.</p>
+
+  <form method="post" class="profile-form">
+    {% csrf_token %}
+    <div class="profile-row">
+      <label>Type de service
+        <select name="service_type" required>
+          <option value="" {% if not me.service_type %}selected{% endif %}>— Choisir —</option>
+          {% for value, label in service_types %}
+            <option value="{{ value }}" {% if me.service_type == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Tarif journalier
+        <input type="number" name="daily_rate" min="0" max="100000" value="{{ me.daily_rate|default:0 }}">
+      </label>
+    </div>
+    <div class="profile-row">
+      <label>Zone d'intervention
+        <input type="text" name="service_location" maxlength="200" placeholder="Ex. Tokyo et alentours" value="{{ me.service_location|default:'' }}">
+      </label>
+      <label>Téléphone
+        <input type="text" name="phone" maxlength="30" required value="{{ me.phone|default:'' }}">
+      </label>
+    </div>
+        <div>
+    <div style="font-size:14px;font-weight:600;color:#1f2937">Services proposés</div>
+      <p id="services-hint" class="profile-muted" style="margin:4px 0" hidden>Choisis d'abord ton type de service.</p>
+      {% for type, items in service_groups.items %}
+        <div class="style-chips service-group" data-type="{{ type }}">
+          {% for icon, label in items %}
+            <label class="style-chip"><input type="checkbox" name="services" value="{{ label }}" {% if label in chosen_services %}checked{% endif %}> {{ icon }} {{ label }}</label>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+    <div>
+      <div style="font-size:14px;font-weight:600;color:#1f2937">Langues parlées</div>
+      <div class="style-chips">
+        {% for l in languages %}
+          <label class="style-chip"><input type="checkbox" name="languages" value="{{ l }}" {% if l in chosen_languages %}checked{% endif %}> {{ l }}</label>
+        {% endfor %}
+      </div>
+    </div>
+    <label>Précisions (facultatif)
+      <textarea name="service_note" rows="3" placeholder="Expérience, circuits proposés, conditions…">{{ service_note }}</textarea>
+    </label>
+    <button type="submit" class="btn">Enregistrer</button>
+  </form>
+</div>
+
+<div class="profile-page" style="margin-top:16px">
+  <h3 style="margin-top:0">Mes disponibilités</h3>
+  {% for p in periods %}
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)">
+      <span>📅 Du <b>{{ p.start }}</b> au <b>{{ p.end }}</b></span>
+      <form method="post" action="{% url 'period_delete' forloop.counter0 %}" onsubmit="return confirm('Supprimer cette période ?');">
+        {% csrf_token %}
+        <button type="submit" class="btn-ghost" style="color:var(--coral);border-color:var(--coral)">Supprimer</button>
+      </form>
+    </div>
+  {% empty %}
+    <p style="color:var(--soft)">Aucune période renseignée : les voyageurs ne savent pas quand vous êtes disponible.</p>
+  {% endfor %}
+
+  <form method="post" action="{% url 'period_add' %}" class="profile-form" style="margin-top:14px">
+    {% csrf_token %}
+    <div class="profile-row">
+      <label>Du <input type="date" name="start" required></label>
+      <label>Au <input type="date" name="end" required></label>
+    </div>
+    <button type="submit" class="btn">+ Ajouter une période</button>
+    <small>{{ periods|length }} / {{ max_periods }} périodes.</small>
+  </form>
+</div>
+<script>
+  (function () {
+    const sel = document.querySelector('select[name="service_type"]');
+    const groups = document.querySelectorAll('.service-group');
+    const hint = document.getElementById('services-hint');
+    function update() {
+      let any = false;
+      groups.forEach(g => {
+        const on = g.dataset.type === sel.value;
+        any = any || on;
+        g.hidden = !on;
+        g.querySelectorAll('input').forEach(i => i.disabled = !on);  // non envoyé si masqué
+      });
+      hint.hidden = any;
+    }
+    sel.addEventListener('change', update); update();
+  })();
+</script>
+{% endblock %}

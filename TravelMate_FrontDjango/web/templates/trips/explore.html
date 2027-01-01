@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Découvrir les voyages · TravelMate{% endblock %}
+{% block content %}
+<div class="panel">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div>
+      <h2 style="margin:0 0 2px">Découvrir les voyages</h2>
+      <small>Les prochains voyages des autres voyageurs.</small>
+    </div>
+    <a href="{% url 'trips' %}" class="btn-ghost">Mes voyages</a>
+  </div>
+  <form method="get" class="comment-form" style="margin-top:14px">
+    <input type="search" name="q" value="{{ q }}" placeholder="Filtrer par destination (ex. Tokyo)">
+    <button type="submit" class="btn">Rechercher</button>
+  </form>
+</div>
+
+{% for t in trips %}
+  <article class="post" style="padding:16px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span class="ava g1 avatar-post">{{ t.owner.full_name|default:"?"|slice:":1"|upper }}</span>
+      <div class="who">
+        <b>{{ t.owner.full_name }}</b>
+        <small>{% if t.owner.city %}{{ t.owner.city }}{% else %}Voyageur TravelMate{% endif %}</small>
+      </div>
+    </div>
+    <h3 style="margin:0 0 4px">{{ t.title }}</h3>
+    <small>📍 {{ t.destination }} · 📅 {{ t.start_date }} → {{ t.end_date }}{% if t.budget %} · 💰 {{ t.budget }}{% endif %}</small>
+    {% if t.description %}<p style="margin:10px 0 0;line-height:1.5">{{ t.description }}</p>{% endif %}
+    {% if t.activities %}
+      <p style="margin:8px 0 0">{% for a in t.activities %}<span class="follow-chip" style="cursor:default">{{ a }}</span> {% endfor %}</p>
+    {% endif %}
+    <p style="margin:10px 0 0"><a href="{% url 'reviews_page' 'trip' t.id %}?title={{ t.title|urlencode }}" class="btn-ghost">★ Avis</a></p>
+  </article>
+{% empty %}
+  <div class="panel" style="text-align:center;color:var(--soft)">
+    {% if q %}Aucun voyage trouvé pour « {{ q }} ».{% else %}Aucun voyage à découvrir pour le moment.{% endif %}
+  </div>
+{% endfor %}
+{% endblock %}

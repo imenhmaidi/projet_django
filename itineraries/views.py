@@ -164,6 +164,8 @@ class ItineraryDetailView(APIView):
             it.destination = d["destination"]
             it.start_date = d.get("start_date")
         it.days = build_days(d["days"])
+        it.updated_at = now()
+        it.save()
         return Response(itinerary_data(it, me))
 
     @extend_schema(responses={204: None}, tags=["Itinéraires"])

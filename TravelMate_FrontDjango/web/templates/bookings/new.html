@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Réserver {{ p.full_name }} · TravelMate{% endblock %}
+{% block content %}
+<div class="profile-page">
+  <a href="{% url 'provider_detail' p.id %}" class="more">← Retour à la fiche</a>
+  <h2 style="margin:12px 0 4px">Demander une réservation</h2>
+  <p class="profile-muted">{{ p.full_name }} · {% if p.service_type == 'guide' %}Guide{% else %}Chauffeur{% endif %}
+    · {% if p.daily_rate %}{{ p.daily_rate }} € / jour{% else %}tarif sur demande{% endif %}</p>
+
+  <div style="margin:12px 0">
+    <b>Disponibilités :</b>
+    {% for a in p.availabilities %}<span class="follow-chip">{{ a.start }} → {{ a.end }}</span> {% empty %}<small>aucune renseignée</small>{% endfor %}
+    {% if p.booked %}<br><small>Déjà réservé :
+      {% for b in p.booked %}{{ b.start }} → {{ b.end }}{% if not forloop.last %}, {% endif %}{% endfor %}</small>{% endif %}
+  </div>
+
+  <form method="post" class="profile-form" id="book-form" data-rate="{{ p.daily_rate|default:0 }}">
+    {% csrf_token %}
+    <div class="profile-row">
+      <label>Du <input type="date" name="start_date" id="b-start" required value="{{ form.start_date }}"></label>
+      <label>Au <input type="date" name="end_date" id="b-end" required value="{{ form.end_date }}"></label>
+    </div>
+    <label>Nombre de personnes
+      <input type="number" name="people" min="1" max="50" value="{{ form.people }}" required>
+    </label>
+    <label>Message au prestataire
+      <textarea name="message" rows="4" maxlength="1000" placeholder="Parle de ton projet : lieux à visiter, horaires, besoins particuliers…">{{ form.message }}</textarea>
+    </label>
+    <div class="panel" style="margin:0" id="estimate" hidden>
+      Estimation : <b id="est-days"></b> jour(s) × {{ p.daily_rate|default:0 }} € = <b id="est-total"></b> €
+    </div>
+    <button type="submit" class="btn">Envoyer la demande</button>
+  </form>
+</div>
+<script>
+  (function () {
+    const f = document.getElementById('book-form'), rate = +f.dataset.rate || 0;
+    const s = document.getElementById('b-start'), e = document.getElementById('b-end');
+    function upd() {
+      const box = document.getElementById('estimate');
+      if (!s.value || !e.value || e.value < s.value || !rate) { box.hidden = true; return; }
+      const d = Math.round((new Date(e.value) - new Date(s.value)) / 86400000) + 1;
+      document.getElementById('est-days').textContent = d;
+      document.getElementById('est-total').textContent = d * rate;
+      box.hidden = false;
+    }
+    s.addEventListener('change', upd); e.addEventListener('change', upd); upd();
+  })();
+</script>
+{% endblock %}

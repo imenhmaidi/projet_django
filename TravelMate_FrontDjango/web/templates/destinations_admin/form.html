@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · TravelMate{% endblock %}
+{% block content %}
+<div class="profile-page">
+  <h2 style="margin-top:0">{{ title }}</h2>
+  <form method="post" enctype="multipart/form-data" class="profile-form">
+    {% csrf_token %}
+    <div class="profile-row">
+      <label>Nom
+        <input type="text" name="name" maxlength="100" required value="{{ d.name|default:'' }}">
+      </label>
+      <label>Pays
+        <input type="text" name="country" maxlength="100" required value="{{ d.country|default:'' }}">
+      </label>
+    </div>
+    <label>Description
+      <textarea name="description" rows="4" maxlength="2000">{{ d.description|default:'' }}</textarea>
+    </label>
+    <div class="profile-row">
+      <label>Meilleure saison
+        <input type="text" name="best_season" maxlength="80" placeholder="Ex. Mars – Mai" value="{{ d.best_season|default:'' }}">
+      </label>
+      <label>Budget indicatif (€ / semaine)
+        <input type="number" name="avg_budget" min="0" value="{{ d.avg_budget|default:0 }}">
+      </label>
+    </div>
+    <div>
+      <strong style="font-size:14px">Catégories</strong>
+      <div class="style-chips" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+        {% for t in all_tags %}
+          <label style="flex-direction:row;align-items:center;gap:6px;font-weight:500;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer">
+            <input type="checkbox" name="tags" value="{{ t }}" {% if t in selected %}checked{% endif %}> {{ t }}
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+    <label>Photo de couverture (fichier)
+      <input type="file" name="image" accept="image/png,image/jpeg,image/webp">
+      {% if d.cover_url %}<small>Actuelle : <a href="{{ d.cover_url }}" target="_blank" style="color:var(--turq)">voir l'image</a>. Laisse vide pour la conserver.</small>{% endif %}
+    </label>
+    <label>…ou adresse d'une image (URL)
+      <input type="text" name="cover" placeholder="https://…">
+    </label>
+    <div style="display:flex;gap:10px">
+      <button type="submit" class="btn">Enregistrer</button>
+      <a href="{% url 'dest_manage' %}" class="btn-ghost" style="padding:9px 18px">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
